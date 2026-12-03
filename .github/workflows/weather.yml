@@ -14,7 +14,7 @@ jobs:
 
     steps:
       - name: Клонирование репозитория
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Получение погоды и запись в файл
         run: |
