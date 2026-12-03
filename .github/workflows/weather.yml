@@ -1,0 +1,31 @@
+name: Daily Weather Commit
+
+on:
+  schedule:
+    # 01:00 UTC = 06:00 ЕКБ
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  update-weather:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Клонирование репозитория
+        uses: actions/checkout@v4
+
+      - name: Получение погоды и запись в файл
+        run: |
+          WEATHER=$(curl -s "wttr.in/Yekaterinburg?format=3&m&lang=ru")
+          DATE=$(TZ='Asia/Yekaterinburg' date '+%Y-%m-%d')
+          echo "$DATE: $WEATHER" >> weather.log
+
+      - name: Коммит и пуш
+        run: |
+          git config --local user.name "demurel0"
+          git config --local user.email "nikita.shilonosoff@gmail.com"
+          git add weather.log
+          git commit -m "Погода на $(TZ='Asia/Yekaterinburg' date '+%Y-%m-%d')" || exit 0
+          git push
